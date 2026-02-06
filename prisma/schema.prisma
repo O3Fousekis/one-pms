@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+    id String @id @default(uuid())
+    name String
+    description String?
+    type PropertyType @default(HOTEL)
+    address String?
+    units Unit[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+model Unit {
+    id String @id @default(uuid())
+    name String
+    type UnitType @default(DOUBLE)
+    basePrice Decimal
+    propertyId String
+    property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+    bookings Booking[]
+}
+
+model Booking {
+    id String @id @default(uuid())
+    guestName String
+    checkIn DateTime
+    checkOut DateTime
+    unitId String
+    unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+    status BookingStatus @default(CONFIRMED)
+    totalPrice Decimal
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+enum UnitType {
+    SINGLE
+    DOUBLE
+    SUITE
+    STUDIO
+}
+
+enum PropertyType {
+    HOTEL
+    VILLA
+    APARTMENT
+}
+
+enum BookingStatus {
+    CONFIRMED
+    CANCELLED
+    PENDING
+    CHECKED_IN
+    CHECKED_OUT
+}
